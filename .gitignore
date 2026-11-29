@@ -24,3 +24,6 @@ docs/
 .artifacts/
 scratch/
 *.log
+
+# Shared libraries symlink
+shared-libs

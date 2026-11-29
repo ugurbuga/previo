@@ -1,3 +1,16 @@
+import java.io.File
+
+val homeDir = System.getProperty("user.home")
+val defaultSharedLibsPath = "$homeDir/shared-libs"
+val sharedLibsPath = providers.gradleProperty("sharedLibsPath").orNull ?: defaultSharedLibsPath
+val sharedLibsDir = File(sharedLibsPath)
+val sharedLibsVersionFile = File(sharedLibsDir, "libs.versions.toml")
+val projectLibsVersionFile = file("gradle/libs.versions.toml")
+
+if (sharedLibsVersionFile.exists()) {
+    sharedLibsVersionFile.copyTo(projectLibsVersionFile, true)
+}
+
 rootProject.name = "Previo"
 
 pluginManagement {
@@ -16,6 +29,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        maven { url = uri(sharedLibsDir) }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")
