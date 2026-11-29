@@ -857,8 +857,7 @@ private fun PreviewContentContainer(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(previewBg)
-                                    .padding(16.dp),
+                                    .background(previewBg),
                                 contentAlignment = Alignment.TopCenter
                             ) {
                                 preview.content()
@@ -869,8 +868,7 @@ private fun PreviewContentContainer(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(previewBg)
-                                    .verticalScroll(scrollState)
-                                    .padding(16.dp),
+                                    .verticalScroll(scrollState),
                                 contentAlignment = Alignment.TopCenter
                             ) {
                                 preview.content()
