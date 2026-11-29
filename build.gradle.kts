@@ -13,8 +13,8 @@ plugins {
 
 subprojects {
     if (name.startsWith("previo-")) {
-        group = findProperty("PREVIO_GROUP")?.toString() ?: "io.github.ugurbuga"
-        version = findProperty("PREVIO_VERSION")?.toString() ?: "1.0.0-alpha17"
+        group = findProperty("PREVIO_GROUP")?.toString() ?: ""
+        version = findProperty("PREVIO_VERSION")?.toString() ?: ""
 
         plugins.withId("com.vanniktech.maven.publish") {
             configure<com.vanniktech.maven.publish.MavenPublishBaseExtension> {
