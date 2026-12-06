@@ -263,10 +263,18 @@ class PrevioSymbolProcessor(
             touchInits.append("PrevioRegistry_$safeName.touch()\n")
         }
 
+        val packageSuffix = validSymbols.firstOrNull()?.containingFile?.packageName?.asString()
+            ?.replace('.', '_')
+            ?.replace('-', '_')
+            ?: "Common"
+
+        val registryClassName = "GeneratedPreviewRegistry_$packageSuffix"
+        val fqClassName = "com.ugurbuga.previo.runtime.$registryClassName"
+
         val fileContent = """
             package com.ugurbuga.previo.runtime
 
-            object GeneratedPreviewRegistry {
+            object $registryClassName {
                 init {
                     $touchInits
                 }
@@ -278,12 +286,25 @@ class PrevioSymbolProcessor(
         val file = codeGenerator.createNewFile(
             Dependencies(true, *validSymbols.mapNotNull { it.containingFile }.toTypedArray()),
             "com.ugurbuga.previo.runtime",
-            "GeneratedPreviewRegistry"
+            registryClassName
         )
         file.write(fileContent.toByteArray())
         file.close()
 
-        logger.info("Previo generated registry for ${validSymbols.size} previews across separate registry files.")
+        try {
+            val metaFile = codeGenerator.createNewFile(
+                Dependencies(true, *validSymbols.mapNotNull { it.containingFile }.toTypedArray()),
+                "META-INF.previo",
+                "registries",
+                "txt"
+            )
+            metaFile.write("$fqClassName\n".toByteArray())
+            metaFile.close()
+        } catch (_: Throwable) {
+            // Ignore if file created in prior round
+        }
+
+        logger.info("Previo generated multi-module registry $registryClassName for ${validSymbols.size} previews.")
         return unvalidated
     }
 
