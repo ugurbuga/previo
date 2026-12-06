@@ -1,5 +1,7 @@
 package com.ugurbuga.previo.runtime
 
+import dalvik.system.DexFile
+
 private var isRegistryLoaded = false
 
 actual fun loadGeneratedRegistry() {
@@ -9,7 +11,26 @@ actual fun loadGeneratedRegistry() {
     // 1. Try legacy class name
     tryLoadRegistryClass("com.ugurbuga.previo.runtime.GeneratedPreviewRegistry")
 
-    // 2. Discover all multi-module registries via META-INF/previo/registries.txt
+    // 2. Android DEX Scanning for all GeneratedPreviewRegistry_* and PrevioRegistry_* classes across all multi-module AARs
+    try {
+        val context = getApplicationContext()
+        if (context != null) {
+            val packageCodePath = context.packageCodePath
+            val dexFile = DexFile(packageCodePath)
+            val entries = dexFile.entries()
+            while (entries.hasMoreElements()) {
+                val className = entries.nextElement()
+                if (className.startsWith("com.ugurbuga.previo.runtime.GeneratedPreviewRegistry") ||
+                    className.startsWith("com.ugurbuga.previo.runtime.PrevioRegistry_")) {
+                    tryLoadRegistryClass(className)
+                }
+            }
+        }
+    } catch (_: Throwable) {
+        // Fallback
+    }
+
+    // 3. Discover all multi-module registries via META-INF/previo/registries.txt
     try {
         val classLoader = PrevioRegistry::class.java.classLoader
             ?: Thread.currentThread().contextClassLoader
@@ -28,6 +49,16 @@ actual fun loadGeneratedRegistry() {
         }
     } catch (_: Throwable) {
         // Ignore
+    }
+}
+
+private fun getApplicationContext(): android.content.Context? {
+    return try {
+        val activityThreadClass = Class.forName("android.app.ActivityThread")
+        val currentApplicationMethod = activityThreadClass.getMethod("currentApplication")
+        currentApplicationMethod.invoke(null) as? android.content.Context
+    } catch (_: Throwable) {
+        null
     }
 }
 

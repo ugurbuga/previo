@@ -228,7 +228,7 @@ class PrevioSymbolProcessor(
                 import androidx.compose.runtime.Composable
                 import com.ugurbuga.previo.*
 
-                internal object PrevioRegistry_$safeName {
+                object PrevioRegistry_$safeName {
                     init {
                         PrevioRegistry.register(
                             listOf(
