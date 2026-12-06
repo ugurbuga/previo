@@ -7,6 +7,7 @@ Previo is a modern Kotlin Multiplatform library that automatically discovers all
 
 ## ✨ Key Features
 - **Zero-Reflection Discovery**: Uses compile-time KSP code generation (`GeneratedPreviewRegistry`) to discover previews with zero runtime overhead.
+- **Multi-Module Support**: Seamlessly discovers and aggregates previews from all feature modules across your project using package-isolated registries and `META-INF` classpath discovery.
 - **Interactive Composable Hierarchy Tree**: Parses the nested composable call tree at compile time into `ComposableNode`, rendering an expandable/collapsible hierarchy overlay on detail screens.
 - **Smart Scroll Management**: Automatically analyzes AST / source code for `LazyColumn`, `LazyRow`, `verticalScroll`, `horizontalScroll`, and `LazyVerticalGrid` to prevent nested scrolling crashes.
 - **Purpose-Named `PrevioColors` Palette**: Categorized color system (`screenBackground`, `cardBackground`, `primaryText`, `secondaryText`, `dividerOrBorder`, `chipSelectedBackground`, `chipSelectedText`, `iconTint`, `badgeBackground`, `badgeText`) with sleek Light (`PrevioDefaults.LightColors`) and Dark (`PrevioDefaults.DarkColors`) presets.
@@ -130,6 +131,58 @@ fun App() {
     // Option B: Include PrevioOverlay in your root content scope
     PrevioOverlay(config = myConfig) {
         // Your main app screen content
+    }
+}
+```
+
+---
+
+## 🏢 Multi-Module Integration Guide
+
+Previo is built from the ground up for multi-module Kotlin Multiplatform projects (`:shared`, `:feature:home`, `:feature:settings`, `:core:ui`, etc.):
+
+### 1. Which modules need KSP?
+- **Only modules containing `@Preview` annotated composable functions** need the KSP plugin (`alias(libs.plugins.ksp)`) and the Previo Processor dependency (`add("kspCommonMainMetadata", "io.github.ugurbuga:previo-processor:1.0.0-alpha17")`).
+- Data, domain, or core network modules without `@Preview` composables **do not need** KSP or Previo dependencies.
+
+### 2. How are previews discovered across modules?
+- When KSP runs on a module (e.g. `:feature:home`), Previo generates a unique registry class (`GeneratedPreviewRegistry_<sanitized_package>`) and registers an entry under `META-INF/previo/registries.txt`.
+- At runtime, `Previo` automatically scans the classpath for all `META-INF/previo/registries.txt` manifests across all modules and merges all previews into a unified catalog—**no manual module linking required**!
+
+### 3. Example Multi-Module Setup
+
+**In `:feature:home/build.gradle.kts`**:
+```kotlin
+plugins {
+    alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.ksp)
+}
+
+dependencies {
+    implementation("io.github.ugurbuga:previo-runtime:1.0.0-alpha17")
+    add("kspCommonMainMetadata", "io.github.ugurbuga:previo-processor:1.0.0-alpha17")
+}
+```
+
+**In `:feature:settings/build.gradle.kts`**:
+```kotlin
+plugins {
+    alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.ksp)
+}
+
+dependencies {
+    implementation("io.github.ugurbuga:previo-runtime:1.0.0-alpha17")
+    add("kspCommonMainMetadata", "io.github.ugurbuga:previo-processor:1.0.0-alpha17")
+}
+```
+
+**In `:app` or `:shared`**:
+```kotlin
+@Composable
+fun App() {
+    PrevioOverlay(config = PrevioConfig(title = "App Component Catalog")) {
+        MainAppNavigation()
     }
 }
 ```
