@@ -11,12 +11,15 @@ import androidx.compose.ui.Modifier
 @Composable
 fun PrevioOverlay(
     config: PrevioConfig = PrevioConfig(),
+    autoInitHook: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     if (!config.enabled) {
         content()
         return
     }
+
+    autoInitHook?.invoke()
 
     val isPrevioOpen by Previo.isPrevioOpen.collectAsState()
     val colors = config.getColors()

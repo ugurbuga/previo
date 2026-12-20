@@ -139,20 +139,16 @@ fun PrevioTheme(
 internal fun PreviewExplorer(
     onBack: () -> Unit,
     config: PrevioConfig = PrevioConfig(),
-    previews: List<PreviewEntry> = remember {
-        loadGeneratedRegistry()
-        PrevioRegistry.previews
-    }
+    previews: List<PreviewEntry> = PrevioRegistry.previews
 ) {
     if (!config.enabled) {
         return
     }
 
-    val rawPreviews = previews
+    loadGeneratedRegistry()
 
-    val filteredPreviewsList = remember(rawPreviews, config.collectPreviews) {
-        if (config.collectPreviews) rawPreviews else emptyList()
-    }
+    val rawPreviews = PrevioRegistry.previews
+    val filteredPreviewsList = if (config.collectPreviews) rawPreviews else emptyList()
 
     SetStatusBarColor(isDarkTheme = config.isDarkTheme)
 
@@ -163,23 +159,22 @@ internal fun PreviewExplorer(
         var selectedCategory by remember { mutableStateOf<String?>(null) }
         var selectedPreviewIndex by remember { mutableStateOf<Int?>(null) }
 
-        val modeFilteredPreviews = remember(filteredPreviewsList, viewMode) {
-            when (viewMode) {
-                PreviewViewMode.FORMATTED -> filteredPreviewsList.filter { isPreviewFormatted(it.name) }
-                PreviewViewMode.ALL -> filteredPreviewsList
+        val modeFilteredPreviews = when (viewMode) {
+            PreviewViewMode.FORMATTED -> {
+                val formatted = filteredPreviewsList.filter { isPreviewFormatted(it.name) }
+                if (formatted.isNotEmpty()) formatted else filteredPreviewsList
             }
+            PreviewViewMode.ALL -> filteredPreviewsList
         }
 
-        val filteredPreviews = remember(modeFilteredPreviews, searchQuery) {
-            if (searchQuery.isBlank()) {
-                modeFilteredPreviews
-            } else {
-                modeFilteredPreviews.filter {
-                    it.name.contains(searchQuery, ignoreCase = true) ||
-                            it.group.contains(searchQuery, ignoreCase = true) ||
-                            it.customInfo.contains(searchQuery, ignoreCase = true) ||
-                            it.alphabeticalOrder.contains(searchQuery, ignoreCase = true)
-                }
+        val filteredPreviews = if (searchQuery.isBlank()) {
+            modeFilteredPreviews
+        } else {
+            modeFilteredPreviews.filter {
+                it.name.contains(searchQuery, ignoreCase = true) ||
+                        it.group.contains(searchQuery, ignoreCase = true) ||
+                        it.customInfo.contains(searchQuery, ignoreCase = true) ||
+                        it.alphabeticalOrder.contains(searchQuery, ignoreCase = true)
             }
         }
 
