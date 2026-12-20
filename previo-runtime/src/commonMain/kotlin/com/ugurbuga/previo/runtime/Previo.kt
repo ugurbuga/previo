@@ -8,11 +8,9 @@ object Previo {
     private val _isPrevioOpen = MutableStateFlow(false)
     val isPrevioOpen: StateFlow<Boolean> = _isPrevioOpen.asStateFlow()
 
-    internal var onLaunchCallback: (() -> Unit)? = null
-
-    fun launch(context: Any? = null) {
-        setOpen(true)
-        launchPrevio(context)
+    fun launch() {
+        loadGeneratedRegistry()
+        _isPrevioOpen.value = true
     }
 
     fun dismiss() {
@@ -21,9 +19,5 @@ object Previo {
 
     internal fun setOpen(open: Boolean) {
         _isPrevioOpen.value = open
-    }
-
-    internal fun triggerLaunchCallback() {
-        onLaunchCallback?.invoke()
     }
 }
