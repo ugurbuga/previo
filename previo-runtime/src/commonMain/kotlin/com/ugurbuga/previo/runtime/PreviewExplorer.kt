@@ -164,6 +164,7 @@ internal fun PreviewExplorer(
                 val formatted = filteredPreviewsList.filter { isPreviewFormatted(it.name) }
                 if (formatted.isNotEmpty()) formatted else filteredPreviewsList
             }
+
             PreviewViewMode.ALL -> filteredPreviewsList
         }
 
@@ -521,7 +522,7 @@ internal fun CategoryItemsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1f).padding(end = 4.dp),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Text(
@@ -1006,7 +1007,7 @@ private val sampleCatalogEntries = listOf(
         group = "Screens",
         order = 1,
         alphabeticalOrder = "Settings",
-        customInfo = "Column, Row, Card",
+        customInfo = "Column, Row, Card, Surface, Text, Button, OutlinedTextField, HorizontalDivider, Spacer, Switch, Checkbox, RadioButton",
         content = { Text("Settings Content") }
     ),
     PreviewEntry(
@@ -1015,7 +1016,7 @@ private val sampleCatalogEntries = listOf(
         group = "Screens",
         order = 5,
         alphabeticalOrder = "Dashboard",
-        customInfo = "Card, Row",
+        customInfo = "Card, Row, Column, Image, Icon, Text, FilterChip, AssistChip, Badge",
         content = { Text("Dashboard Content") }
     ),
     PreviewEntry(
@@ -1024,7 +1025,7 @@ private val sampleCatalogEntries = listOf(
         group = "ScrollSamples",
         order = 1,
         alphabeticalOrder = "VerticalScroll",
-        customInfo = "Column (scrollable)",
+        customInfo = "Column (scrollable), LazyColumn, LazyVerticalGrid, LazyRow",
         content = { Text("Scroll Content") }
     )
 )
