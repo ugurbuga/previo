@@ -300,6 +300,15 @@ import androidx.compose.runtime.Composable
 fun PrevioAutoInitHook() {
     $touchInits
 }
+
+@Composable
+fun PrevioOverlay(
+    config: PrevioConfig = PrevioConfig(),
+    content: @Composable () -> Unit
+) {
+    PrevioAutoInitHook()
+    InternalPrevioOverlay(config = config, content = content)
+}
 """.trimIndent()
 
         try {
