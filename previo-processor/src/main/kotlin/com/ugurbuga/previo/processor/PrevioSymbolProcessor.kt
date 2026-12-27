@@ -1,5 +1,6 @@
 package com.ugurbuga.previo.processor
 
+import com.google.devtools.ksp.KspExperimental
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
@@ -8,6 +9,7 @@ import com.google.devtools.ksp.processing.SymbolProcessor
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.processing.SymbolProcessorProvider
 import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.validate
 import java.io.File
@@ -58,6 +60,7 @@ class PrevioSymbolProcessor(
                prefix.endsWith("package")
     }
 
+    @OptIn(KspExperimental::class)
     override fun process(resolver: Resolver): List<KSAnnotated> {
         val enabled = options["previo.enabled"]?.lowercase() != "false"
         if (!enabled) {
@@ -270,6 +273,21 @@ class PrevioSymbolProcessor(
 
         val registryClassName = "GeneratedPreviewRegistry_$packageSuffix"
         val fqClassName = "com.ugurbuga.previo.runtime.$registryClassName"
+
+        val externalRegistries = try {
+            resolver.getDeclarationsFromPackage("com.ugurbuga.previo.runtime")
+                .filterIsInstance<KSClassDeclaration>()
+                .map { it.simpleName.asString() }
+                .filter { it.startsWith("GeneratedPreviewRegistry_") && it != registryClassName }
+                .distinct()
+                .toList()
+        } catch (_: Throwable) {
+            emptyList()
+        }
+
+        for (extReg in externalRegistries) {
+            touchInits.append("$extReg.touch()\n")
+        }
 
         val fileContent = """
 package com.ugurbuga.previo.runtime
